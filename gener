@@ -1,0 +1,39 @@
+﻿import torch
+import soundfile as sf
+import numpy as np
+from TTS.tts.configs.xtts_config import XttsConfig
+from TTS.tts.models.xtts import Xtts
+
+path = r"C:\PersianTTS\ParsVoice"
+
+print("Loading model...")
+config = XttsConfig()
+config.load_json(path + r"\config.json")
+model = Xtts.init_from_config(config)
+model.load_checkpoint(
+    config,
+    checkpoint_path=path + r"\model.pth",
+    vocab_path=path + r"\vocab.json",
+    eval=True,
+    use_deepspeed=False
+)
+model.cuda()
+
+print("Reading reference audio...")
+audio, sr = sf.read(r"C:\PersianTTS\reference_converted.wav")
+if audio.ndim > 1:
+    audio = audio.mean(axis=1)
+
+import torchaudio)
+
+print("Generating speech...")
+out = model.inference(
+    "سلام! این اولین آزمایش صدای من با استفاده از هوش مصنوعی است.",
+    "fa",
+    gpt_cond_latent,
+    speaker_embedding,
+    temperature=0.7
+)
+
+sf.write(r"C:\PersianTTS\output.wav", out["wav"], 24000)
+print("SUCCESS! C:\\PersianTTS\\output.wav")
